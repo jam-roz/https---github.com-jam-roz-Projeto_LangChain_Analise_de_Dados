@@ -30,13 +30,12 @@ Este projeto foi **reconstruído do zero** durante o curso, mantendo o mesmo pro
 | 📈 **Geração de gráficos** | Cria visualizações (matplotlib/seaborn) a partir de um pedido em português, sem precisar escrever código |
 | ⬇️ **Exportação** | Todo relatório, resposta e gráfico gerado pode ser baixado (.md ou .png) |
 
-Funciona com **qualquer CSV** que você enviar — não é fixo ao dataset de logística usado no curso.
 
 ---
 
 ## 🧠 Como o agente decide o que fazer
 
-Cada uma das quatro funcionalidades acima é implementada como uma **ferramenta (tool)** independente. Um LLM (via *tool calling*) recebe o pedido do usuário em linguagem natural e decide, em uma única chamada, qual ferramenta chamar — sem precisar que o usuário navegue por menus específicos para cada tipo de análise.
+Cada uma das quatro funcionalidades acima é implementada como uma **ferramenta (tool)** independente. Um LLM (via *tool calling*) recebe o pedido do usuário em linguagem natural e decide, em uma única chamada, qual ferramenta chamar e sem precisar que o usuário navegue por menus específicos para cada tipo de análise.
 
 ```
 Pergunta do usuário
@@ -59,24 +58,24 @@ Esse foi o ponto de maior atenção no desenvolvimento. Na primeira versão do p
 ### 1. Separação entre "calcular" e "escrever"
 Para qualquer pergunta que envolva números, o processo é sempre em duas etapas, nunca uma só:
 
-1. **Cálculo determinístico** — o LLM escreve *apenas o código pandas* necessário; esse código é executado de verdade em Python, e o resultado vem exclusivamente dali (nunca da "memória" do modelo).
-2. **Narração** — um segundo prompt, curto, recebe o valor já calculado e só tem permissão de transformá-lo em uma frase em português — com instrução explícita de nunca alterar, arredondar diferente ou substituir o número fornecido.
+1. **Cálculo determinístico**: o LLM escreve *apenas o código pandas* necessário; esse código é executado de verdade em Python, e o resultado vem exclusivamente dali (nunca da "memória" do modelo).
+2. **Narração**: um segundo prompt, curto, recebe o valor já calculado e só tem permissão de transformá-lo em uma frase em português — com instrução explícita de nunca alterar, arredondar diferente ou substituir o número fornecido.
 
-Isso elimina o cenário em que a resposta final do agente diverge do resultado real — que foi exatamente o bug encontrado na primeira tentativa.
+Isso elimina o cenário em que a resposta final do agente diverge do resultado real: que foi exatamente o bug encontrado na primeira tentativa.
 
 ### 2. Relatórios sempre ancorados em fatos pré-calculados
 Os relatórios de informações gerais e estatísticas descritivas nunca pedem ao LLM para "analisar os dados" livremente. Em vez disso:
 - Todas as métricas (dimensões, tipos, nulos, duplicados, `describe()`) são calculadas primeiro com pandas puro.
-- O LLM recebe esses números prontos dentro do prompt e é instruído, de forma explícita ("REGRA ABSOLUTA"), a usar *somente* os valores fornecidos — nunca estimar ou recalcular por conta própria.
+- O LLM recebe esses números prontos dentro do prompt e é instruído, de forma explícita ("REGRA ABSOLUTA"), a usar *somente* os valores fornecidos e nunca estimar ou recalcular por conta própria.
 
 ### 3. Roteador de ferramenta em uma única chamada (em vez de agente multi-etapas)
-A implementação original usava um agente ReAct com múltiplas iterações de raciocínio livre, o que se mostrou instável com modelos menores — inclusive contribuindo para a alucinação. Aqui, o roteamento é feito com **tool calling em uma única chamada**: o LLM escolhe a ferramenta, ela é executada diretamente, e o resultado retorna sem reformulações adicionais em cascata.
+A implementação original usava um agente ReAct com múltiplas iterações de raciocínio livre, o que se mostrou instável com modelos menores, inclusive contribuindo para a alucinação. Sendo assim, o roteamento é feito com **tool calling em uma única chamada**: o LLM escolhe a ferramenta, ela é executada diretamente, e o resultado retorna sem reformulações adicionais em cascata.
 
 ### 4. Ambiente restrito para execução de código
-Todo código gerado pelo LLM (tanto para responder perguntas quanto para gerar gráficos) roda em um namespace controlado, com acesso apenas a `pandas`, `matplotlib`/`seaborn` e um conjunto mínimo de builtins seguros — e uma lista de bloqueio para instruções potencialmente perigosas (`import os`, `subprocess`, `exec`, `eval`, etc.) antes de qualquer execução.
+Todo código gerado pelo LLM (tanto para responder perguntas quanto para gerar gráficos) roda em um namespace controlado, com acesso apenas a `pandas`, `matplotlib`/`seaborn` e um conjunto mínimo de builtins seguros além de uma lista de bloqueio para instruções potencialmente perigosas (`import os`, `subprocess`, `exec`, `eval`, etc.) antes de qualquer execução.
 
 ### 5. Ajuste de orçamento de tokens para modelos de raciocínio
-O modelo usado (`openai/gpt-oss-20b`, via Groq) é um modelo de raciocínio: parte do limite de tokens é consumida em "pensamento interno" antes da resposta final. Isso causava respostas **vazias** em perguntas mais complexas (como o relatório de estatísticas). A correção foi aumentar o limite de tokens disponível e reduzir o esforço de raciocínio (`reasoning_effort="low"`) especificamente para deixar mais espaço para a resposta em si — com uma verificação de segurança que avisa o usuário caso, ainda assim, a resposta venha vazia, em vez de falhar silenciosamente.
+O modelo usado (`openai/gpt-oss-20b`, via Groq) é um modelo de raciocínio: parte do limite de tokens é consumida em "pensamento interno" antes da resposta final. Isso causava respostas **vazias** em perguntas mais complexas (como o relatório de estatísticas). A correção foi aumentar o limite de tokens disponível e reduzir o esforço de raciocínio (`reasoning_effort="low"`) especificamente para deixar mais espaço para a resposta em si com uma verificação de segurança que avisa o usuário caso, ainda assim, a resposta venha vazia, em vez de falhar silenciosamente.
 
 ### 6. Determinismo
 Todas as chamadas ao LLM usam `temperature=0`, reduzindo a variação entre execuções repetidas da mesma pergunta.
