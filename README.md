@@ -114,8 +114,6 @@ streamlit run app.py
 
 É necessária uma chave de API gratuita da Groq (console.groq.com/keys), configurada como variável de ambiente `GROQ_API_KEY`.
 
-📖 Para o passo a passo completo — API key, teste no Colab, execução local e deploy no Streamlit Cloud — veja **[INSTALACAO.md](./INSTALACAO.md)**.
-
 ---
 
 ## 🎓 Créditos
