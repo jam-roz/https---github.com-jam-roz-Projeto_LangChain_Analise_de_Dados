@@ -1,13 +1,3 @@
-"""
-Rodar localmente:
-    streamlit run app.py
-
-Configuração da API key:
-    - Localmente: crie um arquivo .env com GROQ_API_KEY=sua_key (não versione esse arquivo)
-    - No Streamlit Cloud: cole a key em Settings > Secrets, no formato:
-        GROQ_API_KEY = "sua_key"
-"""
-
 import io
 import os
 import re
