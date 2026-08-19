@@ -16,6 +16,8 @@ Agente autônomo que analisa qualquer arquivo CSV: gera relatórios, responde pe
 
 ---
 
+https://www.loom.com/share/e12e8d60fc7d4015843afe128f679ae1
+
 ## 🖼️ Sobre este repositório
 
 Este projeto foi **reconstruído do zero** durante o curso, mantendo o mesmo propósito e as mesmas quatro funcionalidades da aplicação original ensinada em aula, mas com uma arquitetura própria — escrita para corrigir problemas encontrados na primeira tentativa de implementação (detalhados mais abaixo) e para rodar de forma mais estável com os modelos gratuitos disponíveis atualmente na Groq.
