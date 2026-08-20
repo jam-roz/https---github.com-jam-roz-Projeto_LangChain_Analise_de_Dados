@@ -16,7 +16,7 @@ Agente autônomo que analisa qualquer arquivo CSV: gera relatórios, responde pe
 
 ---
 
-https://www.loom.com/share/e12e8d60fc7d4015843afe128f679ae1
+https://github.com/user-attachments/assets/a4298ebb-31f1-4e53-b3ed-5290341f9e13
 
 ## 🖼️ Sobre este repositório
 
