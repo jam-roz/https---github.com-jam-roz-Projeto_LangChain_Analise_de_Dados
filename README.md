@@ -101,8 +101,7 @@ Todas as chamadas ao LLM usam `temperature=0`, reduzindo a variação entre exec
 ├── app.py                       # aplicação web (Streamlit) para uso e deploy
 ├── requirements.txt             # dependências do projeto
 ├── data/
-│   └── dados_entregas.csv       # dataset de exemplo usado no curso (logística de entregas)
-├── INSTALACAO.md                # passo a passo de configuração, execução e deploy
+│   └── dados_entregas.csv       # dataset de exemplo usado no curso (logística de entregas)              
 └── README.md
 ```
 
@@ -113,7 +112,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-É necessária uma chave de API gratuita da Groq (console.groq.com/keys), configurada como variável de ambiente `GROQ_API_KEY`.
+É necessária uma chave de API gratuita da Groq (console.groq.com/keys), configurada como variável de ambiente `GROQ_API_KEY` e criar uma conta no Streamlit Cloud, incluindo a mesma chave de API nos secrets.
 
 ---
 
